@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For You, My Princess | رسالة اعتذار</title>
+    
+    <!-- Google Fonts: Amiri for classic Arabic elegance, Cairo for modern readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* 
+         * ==========================================
+         * 1. CSS VARIABLES & RESET (Design System)
+         * ==========================================
+         */
+        :root {
+            /* Palette: Cyber-Romanticism */
+            --bg-deep: #0f0c29;
+            --bg-mid: #302b63;
+            --bg-light: #24243e;
+            --rose-gold: #b76e79;
+            --rose-gold-glow: rgba(183, 110, 121, 0.6);
+            --neon-pink: #ff00cc;
+            --neon-purple: #333399;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-blur: blur(20px);
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+            --error-color: #ff4b4b;
+            --success-color: #00ff88;
+            
+            /* Typography */
+            --font-royal: 'Amiri', serif;
+            --font-modern: 'Cairo', sans-serif;
+            
+            /* Animation Timing */
+            --ease-elastic: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-deep), var(--bg-mid), var(--bg-light));
+            background-size: 400% 400%;
+            color: var(--text-primary);
+            font-family: var(--font-modern);
+            height: 100vh;
+            overflow: hidden; /* Prevent scrolling during animations */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px; /* For 3D elements */
+            transition: background 2s ease-in-out;
+        }
+
+        /* Ambient Background Animation */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        body.warm-theme {
+            background: linear-gradient(135deg, #2b0f1e, #5e1827, #8a2a3c);
+            background-size: 400% 400%;
+        }
+
+        /* Canvas for Particles */
+        #particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 
+         * ==========================================
+         * 2. UI COMPONENTS & UTILITIES
+         * ==========================================
+         */
+
+        /* Glassmorphism Class */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Typography Helpers */
+        h1, h2, h3 { font-family: var(--font-royal); }
+        
+        .hidden { display: none !important; }
+        .fade-out { opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
+        .fade-in { opacity: 1; transition: opacity 1s ease; }
+
+        /* 
+         * ==========================================
+         * 3. AUDIO VISUALIZER (Top Right)
+         * ==========================================
+         */
+        .audio-control-hub {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .audio-control-hub:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 15px var(--rose-gold-glow);
+        }
+
+        .visualizer {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 20px;
+        }
+
+        .bar {
+            width: 4px;
+            background: var(--rose-gold);
+            border-radius: 2px;
+            height: 5px;
+            animation: none;
+        }
+
+        .playing .bar {
+            animation: bounce 1s infinite ease-in-out;
+        }
+
+        .bar:nth-child(1) { animation-delay: 0.1s; }
+        .bar:nth-child(2) { animation-delay: 0.3s; }
+        .bar:nth-child(3) { animation-delay: 0.0s; }
+        .bar:nth-child(4) { animation-delay: 0.4s; }
+        .bar:nth-child(5) { animation-delay: 0.2s; }
+
+        @keyframes bounce {
+            0%, 100% { height: 5px; opacity: 0.5; }
+            50% { height: 20px; opacity: 1; box-shadow: 0 0 8px var(--rose-gold); }
+        }
+
+        .audio-status-text {
+            font-size: 0.8rem;
+            color: var(--rose-gold);
+            letter-spacing: 1px;
+        }
+
+        /* 
+         * ==========================================
+         * 4. SCREEN 1: THE MAJESTIC PORTAL (LOGIN)
+         * ==========================================
+         */
+        #scene-login {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .login-card {
+            width: 100%;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transform-origin: center center;
+            transition: transform 0.5s var(--ease-elastic), opacity 0.5s ease;
+        }
+
+        .login-card.shake {
+            animation: violentShake 0.6s cubic-bezier(.36,.07,.19,.97) both;
+            border-color: var(--error-color);
+            box-shadow: 0 0 30px rgba(255, 75, 75, 0.4) inset;
+        }
+
+        .pulsing-heart-icon {
+            font-size: 3rem;
+            color: var(--rose-gold);
+            margin-bottom: 20px;
+            animation: pulseGlow 2s infinite;
+        }
+
+        .input-group {
+            position: relative;
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        .custom-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: none;
+            border-bottom: 2px solid var(--glass-border);
+            padding: 15px 10px;
+            color: #fff;
+            font-size: 1.2rem;
+            font-family: var(--font-modern);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .custom-input:focus {
+            border-bottom-color: var(--rose-gold);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .floating-label {
+            position: absolute;
+            top: 15px;
+            right: 10px; /* RTL logic */
+            color: rgba(255,255,255,0.5);
+            pointer-events: none;
+            transition: 0.3s ease all;
+            font-family: var(--font-royal);
+        }
+
+        .custom-input:focus ~ .floating-label,
+        .custom-input:not(:placeholder-shown) ~ .floating-label {
+            top: -20px;
+            right: 0;
+            font-size: 0.9rem;
+            color: var(--rose-gold);
+        }
+
+        .login-btn {
+            margin-top: 40px;
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-pink));
+            border: none;
+            padding: 12px 40px;
+            color: white;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 0, 204, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: var(--font-modern);
+            font-weight: bold;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 0, 204, 0.6);
+        }
+
+        .error-msg {
+            margin-top: 15px;
+            color: var(--error-color);
+            font-family: var(--font-royal);
+            font-size: 1.1rem;
+            min-height: 1.5em;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        @keyframes violentShake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1); text-shadow: 0 0 10px var(--rose-gold); }
+            50% { transform: scale(1.1); text-shadow: 0 0 25px var(--rose-gold); }
+            100% { transform: scale(1); text-shadow: 0 0 10px var(--rose-gold); }
+        }
+
+        /* 
+         * ==========================================
+         * 5. SCREEN 2: THE ROYAL ENVELOPE
+         * ==========================================
+         */
+        #scene-envelope {
+            position: relative;
+            z-index: 20;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 1.2s var(--ease-smooth);
+        }
+
+        #scene-envelope.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            cursor: pointer;
+            transition: transform 0.6s var(--ease-elastic);
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-10px) scale(1.02);
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        /* Envelope Parts */
+        .env-back {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #4a3b69, #2d2342);
+            border-radius: 0 0 10px 10px;
+            z-index: 1;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .env-front {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            /* Triangle Shapes using Clip Path */
+        }
+
+        .env-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 0 0 10px 10px;
+            overflow: hidden;
+            z-index: 3;
+            background: #3e3256;
+            clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+            box-shadow: inset 0 -5px 10px rgba(0,0,0,0.3);
+        }
+
+        .env-top-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #5c4b7a, #4a3b69);
+            z-index: 4;
+            transform-origin: top center;
+            transition: transform 0.8s var(--ease-smooth), z-index 0.1s 0.4s;
+            clip-path: polygon(0 0, 100% 0, 50% 55%);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .envelope-wrapper.open .env-top-flap {
+            transform: rotateX(180deg);
+            z-index: 0; /* Go behind the letter */
+            transition: transform 0.8s var(--ease-smooth), z-index 0s 0.4s;
+        }
+
+        .env-left-flap, .env-right-flap {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background: #44365f;
+            z-index: 2;
+            transition: transform 0.6s var(--ease-smooth);
+        }
+
+        .env-left-flap {
+            left: 0;
+            transform-origin: left;
+            clip-path: polygon(0 0, 100% 0, 0 100%);
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .env-right-flap {
+            right: 0;
+            transform-origin: right;
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+            border-left: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Open envelope slightly widen side flaps for realism */
+        .envelope-wrapper.open .env-left-flap { transform: rotateY(20deg); }
+        .envelope-wrapper.open .env-right-flap { transform: rotateY(-20deg); }
+
+        /* The Letter */
+        .letter {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 90%;
+            height: 90%;
+            background: #fffcf5; /* Parchment color */
+            transform: translateX(-50%) translateY(0);
+            transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.5s, height 1s ease;
+            z-index: 1;
+            padding: 20px;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .envelope-wrapper.open .letter {
+            transform: translateX(-50%) translateY(-120px); /* Slide out */
+            z-index: 10; /* Come to front */
+            height: auto;
+            min-height: 400px;
+            background: rgba(255, 252, 245, 0.95); /* Slight glass */
+            border-radius: 5px;
+        }
+
+        .letter-content h3 {
+            color: #8a2a3c;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .letter-text {
+            font-family: var(--font-royal);
+            font-size: 1.3rem;
+            line-height: 2;
+            color: #2d2d2d;
+            white-space: pre-wrap; /* Preserve formatting */
+            min-height: 200px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background-color: #8a2a3c;
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* 
+         * ==========================================
+         * 6. SCREEN 3: THE EMOTIONAL FINALE
+         * ==========================================
+         */
+        #finale-controls {
+            margin-top: 40px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+            transition: all 1s ease 2s; /* Delay until letter is read */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 20;
+        }
+
+        #finale-controls.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .forgive-btn {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.5rem;
+            font-family: var(--font-royal);
+            color: #fff;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 0 0 rgba(255, 154, 158, 0.7);
+            animation: heartBeat 2s infinite;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .forgive-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255,255,255,0.3);
+            transform: rotate(45deg) translate(-100%, 0);
+            transition: transform 0.6s;
+        }
+
+        .forgive-btn:hover::after {
+            transform: rotate(45deg) translate(100%, 0);
+        }
+
+        @keyframes heartBeat {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 154, 158, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(255, 154, 158, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 154, 158, 0); }
+        }
+
+        .final-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px 50px;
+            border-radius: 20px;
+            z-index: 100;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            width: 80%;
+            max-width: 600px;
+        }
+
+        .final-message.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        .final-message h2 {
+            color: var(--bg-mid);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .final-message p {
+            color: #555;
+            font-size: 1.2rem;
+            font-family: var(--font-royal);
+        }
+
+        /* Particle Explosion Element Styles */
+        .exploded-heart {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--rose-gold);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            clip-path: path('M10 3.22c-.95-2.2-3.77-2.95-5.6-1.1-1.83 1.83-1.5 5.08.4 6.9l5.2 5.1 5.2-5.1c1.9-1.82 2.23-5.07.4-6.9-1.83-1.85-4.65-1.1-5.6 1.1z');
+        }
+
+        /* Responsive Tweaks */
+        @media (max-width: 600px) {
+            .login-card { padding: 30px 20px; }
+            .envelope-wrapper { width: 280px; height: 180px; }
+            .letter-content h3 { font-size: 1.4rem; }
+            .letter-text { font-size: 1.1rem; }
+            .final-message h2 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. BACKGROUND AMBIENCE -->
+    <canvas id="particle-canvas"></canvas>
+    
+    <!-- 2. AUDIO SYSTEM -->
+    <!-- Note: Replace 'music.mp3' with your actual file path -->
+    <audio id="bg-music" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="audio-control-hub glass-panel hidden" id="audio-controls">
+        <div class="visualizer" id="visualizer">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+        </div>
+        <div class="audio-status-text" id="audio-text">موسيقى</div>
+    </div>
+
+    <!-- 3. MAIN CONTENT SCENES -->
+    <main>
+        
+        <!-- SCENE 1: LOGIN -->
+        <section id="scene-login">
+            <div class="login-card glass-panel" id="login-card">
+                <div class="pulsing-heart-icon">♥</div>
+                <h1 style="color: var(--rose-gold); margin-bottom: 10px;">بوابة الذكريات</h1>
+                <p style="font-size: 0.9rem; opacity: 0.8;">أدخل رمز السر الخاص بنا</p>
+                
+                <div class="input-group">
+                    <input type="text" id="date-input" class="custom-input" placeholder=" " autocomplete="off">
+                    <label for="date-input" class="floating-label">أدخل تاريخنا المميز لفتح قفل الذكريات...</label>
+                </div>
+
+                <button class="login-btn" id="login-btn">دخول</button>
+                <div class="error-msg" id="error-msg"></div>
+            </div>
+        </section>
+
+        <!-- SCENE 2: ENVELOPE & LETTER -->
+        <section id="scene-envelope" class="hidden">
+            <div class="envelope-wrapper" id="envelope">
+                <div class="envelope">
+                    <div class="env-back"></div>
+                    <div class="env-pocket"></div>
+                    <div class="env-left-flap"></div>
+                    <div class="env-right-flap"></div>
+                    <div class="env-top-flap"></div>
+                    
+                    <!-- Letter -->
+                    <div class="letter">
+                        <div class="letter-content">
+                            <h3>إلى سوسو، أميرتي</h3>
+                            <div class="letter-text" id="typewriter-text"></div>
+                            <span class="cursor"></span>
+                        </div>
+                        
+                        <!-- Finale Button (Hidden initially) -->
+                        <div id="finale-controls">
+                            <button class="forgive-btn" id="forgive-btn">سامحتك</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p style="margin-top: 20px; opacity: 0.6; font-size: 0.9rem;">(اضغط على الرسالة لفتحها)</p>
+        </section>
+
+    </main>
+
+    <!-- SCENE 3: FINAL OVERLAY MESSAGE -->
+    <div class="final-message glass-panel" id="final-msg">
+        <h2>شكراً لأنكِ بقلبي دائماً</h2>
+        <p>أحبكِ إلى الأبد</p>
+    </div>
+
+    <!-- 4. JAVASCRIPT ARCHITECTURE -->
+    <script>
+        /**
+         * APPLICATION STATE & CONFIGURATION
+         */
+        const CONFIG = {
+            password: "10/6/2007",
+            typingSpeed: 50, // ms per char
+            particleCount: 300, // Explosion hearts
+            ambientParticles: 100 // Background hearts
+        };
+
+        const STATE = {
+            isLoggedIn: false,
+            isEnvelopeOpen: false,
+            isPlaying: false
+        };
+
+        /**
+         * DOM ELEMENT REFERENCES
+         */
+        const DOM = {
+            body: document.body,
+            loginScene: document.getElementById('scene-login'),
+            loginCard: document.getElementById('login-card'),
+            loginInput: document.getElementById('date-input'),
+            loginBtn: document.getElementById('login-btn'),
+            errorMsg: document.getElementById('error-msg'),
+            envelopeScene: document.getElementById('scene-envelope'),
+            envelope: document.getElementById('envelope'),
+            typeWriterElement: document.getElementById('typewriter-text'),
+            finaleControls: document.getElementById('finale-controls'),
+            forgiveBtn: document.getElementById('forgive-btn'),
+            finalMsg: document.getElementById('final-msg'),
+            audioControls: document.getElementById('audio-controls'),
+            visualizer: document.getElementById('visualizer'),
+            audio: document.getElementById('bg-music'),
+            canvas: document.getElementById('particle-canvas')
+        };
+
+        const MESSAGE_ARABIC = `أنا آسف سوسو أميرتي
+بعرف إني غلطت ويمكن ما كنت منتبه قديش حجم الغلط اللي عملتو 
+يمكن زعلتك كتير بس والله مش قصدي، قلبي ما كان فيه غيرك لحظة
+أنتِ مش شخص عادي عندي، أنتِ الأمان والراحة والضحكة بحياتي
+ما بدي أعذار، بدي بس فرصة وحدة إرجع فرحك وأعوضك عن كلشي صار بينا يا روحي
+إذا لسا في بقلبك مكان إلي سامحيني نرجع أحلى وأقرب من قبل
+بحبك`;
+
+        /**
+         * FEATURE 1: AUDIO SYSTEM
+         */
+        const AudioSys = {
+            init: function() {
+                DOM.audioControls.addEventListener('click', () => this.toggle());
+            },
+            
+            play: function() {
+                DOM.audio.play().then(() => {
+                    STATE.isPlaying = true;
+                    DOM.visualizer.classList.add('playing');
+                    DOM.audioControls.classList.remove('hidden');
+                }).catch(e => console.log("Audio play failed (interaction needed)", e));
+            },
+            
+            toggle: function() {
+                if (DOM.audio.paused) {
+                    DOM.audio.play();
+                    DOM.visualizer.classList.add('playing');
+                    document.getElementById('audio-text').innerText = "إيقاف";
+                } else {
+                    DOM.audio.pause();
+                    DOM.visualizer.classList.remove('playing');
+                    document.getElementById('audio-text').innerText = "تشغيل";
+                }
+            }
+        };
+
+        /**
+         * FEATURE 2: LOGIN LOGIC & TRANSITIONS
+         */
+        const LoginSys = {
+            init: function() {
+                DOM.loginBtn.addEventListener('click', () => this.validate());
+                DOM.loginInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.validate();
+                });
+            },
+
+            validate: function() {
+                const val = DOM.loginInput.value.trim();
+                
+                if (val === CONFIG.password) {
+                    this.success();
+                } else {
+                    this.error();
+                }
+            },
+
+            error: function() {
+                DOM.loginCard.classList.add('shake');
+                DOM.errorMsg.style.opacity = '1';
+                DOM.errorMsg.innerText = "هذا التاريخ ليس صحيحاً، حاول تذكر بعمق...";
+                
+                setTimeout(() => {
+                    DOM.loginCard.classList.remove('shake');
+                }, 600);
+                
+                setTimeout(() => {
+                    DOM.errorMsg.style.opacity = '0';
+                }, 3000);
+            },
+
+            success: function() {
+                STATE.isLoggedIn = true;
+                
+                // 1. Animate Login Out
+                DOM.loginCard.style.transform = "scale(0.8) translateY(-50px)";
+                DOM.loginCard.style.opacity = "0";
+                
+                // 2. Start Audio
+                AudioSys.play();
+
+                // 3. Transition Scenes
+                setTimeout(() => {
+                    DOM.loginScene.classList.add('hidden');
+                    DOM.envelopeScene.classList.remove('hidden');
+                    
+                    // Allow reflow
+                    void DOM.envelopeScene.offsetWidth; 
+                    
+                    DOM.envelopeScene.classList.add('visible');
+                }, 800);
+            }
+        };
+
+        /**
+         * FEATURE 3: ENVELOPE & TYPEWRITER
+         */
+        const EnvelopeSys = {
+            init: function() {
+                DOM.envelope.addEventListener('click', () => {
+                    if (!STATE.isEnvelopeOpen) this.open();
+                });
+            },
+
+            open: function() {
+                STATE.isEnvelopeOpen = true;
+                DOM.envelope.classList.add('open');
+                
+                // Start typing after flap opens
+                setTimeout(() => {
+                    TypeWriter.start(MESSAGE_ARABIC, DOM.typeWriterElement, () => {
+                        // On finish typing, show button
+                        DOM.finaleControls.classList.add('visible');
+                    });
+                }, 1000);
+            }
+        };
+
+        /**
+         * TYPEWRITER ENGINE
+         */
+        const TypeWriter = {
+            start: function(text, element, callback) {
+                let i = 0;
+                element.innerHTML = "";
+                const speed = CONFIG.typingSpeed;
+                
+                function type() {
+                    if (i < text.length) {
+                        const char = text.charAt(i);
+                        // Handle newlines
+                        element.innerHTML += char === '\n' ? '<br>' : char;
+                        i++;
+                        // Randomize speed slightly for human feel
+                        setTimeout(type, speed + Math.random() * 20);
+                    } else {
+                        if (callback) callback();
+                    }
+                }
+                type();
+            }
+        };
+
+        /**
+         * FEATURE 4: PARTICLE SYSTEMS (Background & Explosion)
+         */
+        const ParticleSys = {
+            init: function() {
+                this.bgCanvas = DOM.canvas;
+                this.ctx = this.bgCanvas.getContext('2d');
+                this.hearts = [];
+                this.resize();
+                
+                window.addEventListener('resize', () => this.resize());
+                this.createAmbientHearts();
+                this.animate();
+            },
+
+            resize: function() {
+                this.bgCanvas.width = window.innerWidth;
+                this.bgCanvas.height = window.innerHeight;
+            },
+
+            createAmbientHearts: function() {
+                for(let i=0; i<CONFIG.ambientParticles; i++) {
+                    this.hearts.push({
+                        x: Math.random() * this.bgCanvas.width,
+                        y: Math.random() * this.bgCanvas.height,
+                        size: Math.random() * 5 + 2,
+                        speedY: Math.random() * 1 - 0.5, // Float up or down
+                        speedX: Math.random() * 0.5 - 0.25,
+                        opacity: Math.random() * 0.5 + 0.1
+                    });
+                }
+            },
+
+            drawHeart: function(ctx, x, y, size, opacity, color) {
+                ctx.globalAlpha = opacity;
+                ctx.fillStyle = color || '#b76e79';
+                ctx.beginPath();
+                // Custom heart shape path
+                ctx.moveTo(x, y + size / 4);
+                ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + size / 4);
+                ctx.bezierCurveTo(x - size / 2, y + size / 2, x, y + size * 0.75, x, y + size);
+                ctx.bezierCurveTo(x, y + size * 0.75, x + size / 2, y + size / 2, x + size / 2, y + size / 4);
+                ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + size / 4);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            },
+
+            animate: function() {
+                this.ctx.clearRect(0, 0, this.bgCanvas.width, this.bgCanvas.height);
+                
+                this.hearts.forEach(h => {
+                    h.y += h.speedY;
+                    h.x += h.speedX;
+                    
+                    // Bounce off edges
+                    if (h.y < 0 || h.y > this.bgCanvas.height) h.speedY *= -1;
+                    if (h.x < 0 || h.x > this.bgCanvas.width) h.speedX *= -1;
+
+                    this.drawHeart(this.ctx, h.x, h.y, h.size, h.opacity);
+                });
+
+                requestAnimationFrame(() => this.animate());
+            },
+
+            explode: function(x, y) {
+                // DOM Based Explosion for better CSS control
+                const colors = ['#ff00cc', '#333399', '#b76e79', '#ffffff', '#ff9a9e'];
+                
+                for(let i=0; i<CONFIG.particleCount; i++) {
+                    const heart = document.createElement('div');
+                    heart.classList.add('exploded-heart');
+                    document.body.appendChild(heart);
+                    
+                    // Random Physics
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = Math.random() * 15 + 5;
+                    const tx = Math.cos(angle) * velocity * 20; // Distance X
+                    const ty = Math.sin(angle) * velocity * 20; // Distance Y
+                    const rotation = Math.random() * 720;
+                    const scale = Math.random() * 0.5 + 0.5;
+                    const duration = Math.random() * 2 + 2; // 2-4s
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    heart.style.left = x + 'px';
+                    heart.style.top = y + 'px';
+                    heart.style.backgroundColor = color;
+                    heart.style.transition = `all ${duration}s cubic-bezier(0, .9, .57, 1)`;
+                    
+                    // Force reflow
+                    void heart.offsetWidth;
+                    
+                    // Animate
+                    heart.style.transform = `translate(${tx}px, ${ty}px) rotate(${rotation}deg) scale(${scale})`;
+                    heart.style.opacity = 0;
+                    
+                    // Cleanup
+                    setTimeout(() => {
+                        heart.remove();
+                    }, duration * 1000);
+                }
+            }
+        };
+
+        /**
+         * FEATURE 5: FINALE LOGIC
+         */
+        const FinaleSys = {
+            init: function() {
+                DOM.forgiveBtn.addEventListener('click', (e) => this.trigger(e));
+            },
+
+            trigger: function(e) {
+                // 1. Get coordinates
+                const rect = DOM.forgiveBtn.getBoundingClientRect();
+                const x = rect.left + rect.width / 2;
+                const y = rect.top + rect.height / 2;
+
+                // 2. Trigger Explosion
+                ParticleSys.explode(x, y);
+
+                // 3. Hide UI Elements
+                DOM.envelopeScene.style.opacity = 0;
+                DOM.envelopeScene.style.transition = "opacity 1s";
+                DOM.forgiveBtn.style.display = "none";
+
+                // 4. Change Theme
+                DOM.body.classList.add('warm-theme');
+
+                // 5. Show Final Message
+                setTimeout(() => {
+                    DOM.envelopeScene.classList.add('hidden');
+                    DOM.finalMsg.classList.add('show');
+                }, 1200);
+            }
+        };
+
+        /**
+         * INITIALIZATION BOOTSTRAP
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            ParticleSys.init();
+            LoginSys.init();
+            EnvelopeSys.init();
+            AudioSys.init();
+            FinaleSys.init();
+            
+            console.log("%c Built with ❤ for SouSou ", "background: #b76e79; color: #fff; font-size: 16px; padding: 10px; border-radius: 5px;");
+        });
+
+    </script>
+</body>
+</html>
